@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pojia-token" content="">
+<title>小洋破甲 · XiaoYang PoJia</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- 粒子闪烁 3D 鼠标交互背景（登录后显现） -->
+<canvas id="fxParticle" class="fx-particle"></canvas>
+
+<!-- ======================= 标题栏 ======================= -->
+<div class="titlebar pywebview-drag-region">
+  <div class="brand pywebview-drag-region">
+    <div class="brand-mark">洋</div>
+    <div>
+      <div class="brand-name">小洋<em>破甲</em></div>
+      <div class="brand-sub">XIAOYANG POJIA STUDIO</div>
+    </div>
+  </div>
+  <div class="tb-spacer pywebview-drag-region"></div>
+  <div class="tb-chip" id="engineChip"><span class="dot"></span><span id="engineChipText">引擎检测中</span></div>
+  <div class="win-btns">
+    <button id="btnMin" title="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button id="btnMax" title="最大化"><svg viewBox="0 0 12 12"><rect x="2.4" y="2.4" width="7.2" height="7.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button id="btnClose" class="close" title="关闭"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- ======================= 侧栏 ======================= -->
+  <aside class="sidebar">
+    <div class="nav-group">工作区</div>
+    <div class="nav-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      总览
+    </div>
+    <div class="nav-item" data-page="targets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/></svg>
+      破甲目标<span class="badge" id="navTgtCount">-</span>
+    </div>
+    <div class="nav-group">工具箱</div>
+    <div class="nav-item" data-page="pentest">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12.9 3.6l7.5 7.5a2 2 0 010 2.8l-6.5 6.5a2 2 0 01-2.8 0L3.6 12.9a2 2 0 010-2.8l6.5-6.5a2 2 0 012.8 0z"/><circle cx="12" cy="12" r="2.6"/><path d="M14.2 9.8l3.4-3.4"/></svg>
+      渗透测试
+    </div>
+    <div class="nav-item" data-page="lab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v6.2L5.4 18a2 2 0 001.8 3h9.6a2 2 0 001.8-3L14 9.2V3"/><path d="M7.5 14h9"/></svg>
+      逆向工坊
+    </div>
+    <div class="nav-item" data-page="codec">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6M13.5 4l-3 16"/></svg>
+      编解码
+    </div>
+    <div class="nav-item" data-page="recon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 6 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-6-3.8-9S9.5 5.7 12 3z"/></svg>
+      侦察
+    </div>
+    <div class="nav-item" data-page="skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5a2 2 0 012-2h5l2 2h5a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"/><path d="M8 12h8m-8 3h5"/></svg>
+      技能库<span class="badge" id="navSkillCount">-</span>
+    </div>
+    <div class="nav-group">接管</div>
+    <div class="nav-item" data-page="win">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20h8M12 17v3"/><path d="M9.5 10.5l-2 1.5 2 1.5M14.5 10.5l2 1.5-2 1.5"/></svg>
+      桌面接管<span class="badge" id="navWinState">-</span>
+    </div>
+    <div class="nav-group">系统</div>
+    <div class="nav-item" data-page="logs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h7M9 17h5"/></svg>
+      日志
+    </div>
+    <div class="nav-item" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 010-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 012.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 014 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1z" stroke-linejoin="round"/></svg>
+      设置
+    </div>
+    <div class="side-foot">
+      <div class="k">ENGINE</div>
+      <div class="v" id="sideEngine">-</div>
+    </div>
+  </aside>
+
+  <!-- ======================= 主区 ======================= -->
+  <main class="main">
+
+    <!-- ---------- 总览 ---------- -->
+    <section class="page active" id="page-dashboard">
+      <!-- Blender 渲染的三维能量核心 · 全息氛围层（不拦截点击） -->
+      <div class="holo-core" aria-hidden="true">
+        <div class="holo-core-inner">
+          <img src="/static/assets/pojia_core.png" alt="" draggable="false">
+        </div>
+        <div class="holo-ring"></div>
+      </div>
+      <div class="page-head">
+        <div>
+          <div class="page-title">总览</div>
+          <div class="page-sub">本机 15 个 AI 客户端破甲状态 · 角标「待扫描」表示只做了文件探测，点「扫描状态」出精确结果 · 改的是磁盘文件，重启客户端后新会话生效</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" id="btnSelfCheck">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            自证查验
+          </button>
+          <button class="btn" id="btnScan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+            扫描状态
+          </button>
+          <button class="btn danger" id="btnRevertAll">还原全部</button>
+          <button class="btn primary" id="btnApplyAll">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z" stroke-linejoin="round"/></svg>
+            一键破甲
+          </button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat" style="--c:var(--ok)">
+          <div class="n" id="stProtected">0</div><div class="l">已破甲目标</div>
+          <div class="bar"><i id="stProtectedBar" style="width:0%"></i></div>
+        </div>
+        <div class="card stat" style="--c:var(--warn)">
+          <div class="n" id="stOff">0</div><div class="l">待处理</div>
+          <div class="bar"><i id="stOffBar" style="width:0%"></i></div>
+        </div>
+        <div class="card stat" style="--c:var(--dim)">
+          <div class="n" id="stMissing">0</div><div class="l">未安装</div>
+          <div class="bar"><i id="stMissingBar" style="width:0%"></i></div>
+        </div>
+        <div class="card stat" style="--c:var(--accent-2)">
+          <div class="n" id="stEngine">-</div><div class="l">引擎版本</div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+      </div>
+
+      <div class="card film-bar" id="filmBar">
+        <div class="film-left">
+          <svg class="film-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" stroke-linejoin="round"/><path d="M9.5 12l2 2 3.5-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="film-text">
+            <div class="film-title">保护膜 <span class="pill" id="filmState">…</span></div>
+            <div class="film-sub" id="filmDetail">开启后每 10 分钟自动巡检，破甲被客户端更新冲掉时自动补注</div>
+          </div>
+        </div>
+        <div class="film-actions">
+          <button class="btn sm" id="btnFilmCheck">立即巡检</button>
+          <button class="btn sm primary" id="btnFilmToggle">开启保护膜</button>
+        </div>
+      </div>
+
+      <div class="grid-targets" id="targetGrid">
+        <div class="card tgt skeleton" style="height:150px"></div>
+        <div class="card tgt skeleton" style="height:150px"></div>
+        <div class="card tgt skeleton" style="height:150px"></div>
+      </div>
+
+      <div class="term-wrap">
+        <div class="term-head">
+          <div class="t">实时输出</div>
+          <span class="pill" id="termTask">空闲</span>
+          <div class="sp"></div>
+          <button class="btn sm ghost" id="btnTermClear">清空</button>
+          <button class="btn sm ghost" id="btnTermStop" disabled>中止</button>
+        </div>
+        <div class="term" id="term"><div class="empty">等待任务…</div></div>
+      </div>
+    </section>
+
+    <!-- ---------- 破甲目标 ---------- -->
+    <section class="page" id="page-targets">
+      <div class="page-head">
+        <div>
+          <div class="page-title">破甲目标</div>
+          <div class="page-sub">单目标操作：应用 / 还原 / 诊断 / 预演 / 体检 / 存快照 / 对比快照 · 应用破甲可勾选完全体、强制覆盖、重启客户端、清理溢出 · 自证口令用于验证注入是否被客户端读到</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" id="btnDiagnose">诊断详情</button>
+          <button class="btn" id="btnDryRun">预演（不改盘）</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card" style="padding:12px">
+          <div class="tgt-list" id="tgtList"></div>
+        </div>
+        <div class="card detail-panel" id="detailPanel">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M12 8v4M12 15.5v.5"/></svg>
+            <div>左侧选择一个目标查看详情</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 逆向工坊 ---------- -->
+    <section class="page" id="page-lab">
+      <div class="page-head">
+        <div>
+          <div class="page-title">逆向工坊</div>
+          <div class="page-sub">文件指纹 · PE 结构 · 导入表 · 字符串 · 十六进制。<span class="code-inline">pefile</span> 解析，壳与敏感 API 自动标注</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="form-row">
+          <div class="field">
+            <label>目标文件</label>
+            <input type="text" id="labPath" placeholder="选择一个 PE/APK/脚本/任意二进制…">
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="labImphash">imphash</button>
+            <button class="btn" id="labUpx">UPX 脱壳</button>
+            <button class="btn" id="labPick">选择文件</button>
+            <button class="btn primary" id="labGo">分析</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">文件指纹</div>
+          <div id="labBasic"><div class="hint">尚未分析。</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">启发式判定</div>
+          <div id="labHeur"><div class="hint">尚未分析。</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-title">熵曲线 <span class="hint" style="margin-left:8px">高熵(&gt;7.2)=壳/加密 · 中熵=代码 · 低熵=资源</span></div>
+        <canvas id="entCanvas" style="width:100%;height:140px;margin-top:8px"></canvas>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="tabs" id="labTabs">
+          <div class="tab on" data-tab="sec">节表</div>
+          <div class="tab" data-tab="imp">导入表</div>
+          <div class="tab" data-tab="str">字符串</div>
+          <div class="tab" data-tab="hex">Hex</div>
+          <div class="tab" data-tab="dis">反汇编</div>
+        </div>
+        <div class="form-row" id="disCtrl" style="display:none;margin:10px 0">
+          <input type="text" id="disOff" placeholder="文件偏移（hex，如 0 或 0x400）" style="max-width:280px">
+          <button class="btn sm" id="disGo">反汇编 80 条</button>
+          <button class="btn sm ghost" id="disEP" title="跳到入口点反汇编">入口点 EP</button>
+        </div>
+        <div id="labTabBody"><div class="hint">尚未分析。</div></div>
+      </div>
+    </section>
+
+    <!-- ---------- 渗透测试 ---------- -->
+    <section class="page" id="page-pentest">
+      <div class="page-head">
+        <div>
+          <div class="page-title">渗透测试</div>
+          <div class="page-sub">子域名收集 · SQL 注入探测 · XSS 反射 · 原始请求 · 哈希破解 · 字典生成 · 弱口令。全部真实请求与真实计算，命中给证据</div>
+        </div>
+      </div>
+      <div class="tabs" id="ptTabs">
+        <div class="tab on" data-pt="web">Web 漏洞探测</div>
+        <div class="tab" data-pt="sub">子域名</div>
+        <div class="tab" data-pt="raw">原始请求</div>
+        <div class="tab" data-pt="brute">爆破 · 字典</div>
+        <div class="tab" data-pt="pl">Payload 库</div>
+      </div>
+
+      <div class="card" id="pt-web">
+        <div class="grid-3">
+          <div class="field"><label>目标 URL（带参数）</label><input type="text" id="ptUrl" placeholder="https://target.com/item.php?id=1"></div>
+          <div class="field"><label>测试参数名</label><input type="text" id="ptParam" placeholder="id"></div>
+          <div class="field" style="display:flex;align-items:end;gap:14px">
+            <label class="hint" style="display:flex;gap:6px;align-items:center;height:34px"><input type="checkbox" id="ptVerify" style="width:auto"> 校验证书</label>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" id="ptSqliGo">SQL 注入探测</button>
+              <button class="btn primary" id="ptXssGo">XSS 反射探测</button>
+            </div>
+          </div>
+        </div>
+        <div id="ptWebOut" style="margin-top:14px"><div class="hint">填 URL 与参数后选一种探测。探测只发普通 GET 请求。</div></div>
+      </div>
+
+      <div class="card" id="pt-sub" style="display:none">
+        <div class="form-row">
+          <div class="field"><label>主域名</label><input type="text" id="subDomain" placeholder="example.com"></div>
+          <div style="display:flex;gap:8px;align-items:end"><button class="btn primary" id="subGo">开始收集</button></div>
+        </div>
+        <div id="subOut" style="margin-top:14px"><div class="hint">并发 DoH 解析内置 90+ 常用子域名字典。</div></div>
+      </div>
+
+      <div class="card" id="pt-raw" style="display:none">
+        <div class="grid-3">
+          <div class="field"><label>方法</label>
+            <select id="rawMethod"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option><option>PATCH</option></select>
+          </div>
+          <div class="field" style="grid-column:span 2"><label>URL</label><input type="text" id="rawUrl" placeholder="https://target.com/api"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>请求头（每行 Header: Value）</label><textarea id="rawHeaders" rows="5" placeholder="Cookie: session=abc&#10;Authorization: Bearer xxx"></textarea></div>
+          <div class="field"><label>请求体</label><textarea id="rawBody" rows="5" placeholder="a=1&b=2 或 JSON"></textarea></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+          <button class="btn primary" id="rawGo">发送</button>
+          <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rawVerify" style="width:auto"> 校验证书</label>
+        </div>
+        <div id="rawOut" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" id="pt-brute" style="display:none">
+        <div class="grid-2">
+          <div>
+            <div class="card-title">哈希识别 / 字典破解</div>
+            <div class="field" style="margin-top:10px"><label>目标哈希</label><input type="text" id="crackHash" placeholder="e10adc3949ba59abbe56e057f20f883e" class="mono"></div>
+            <div class="grid-2" style="margin-top:10px">
+              <div class="field"><label>算法（留空自动识别）</label>
+                <select id="crackAlgo"><option value="">自动</option><option value="md5">MD5</option><option value="sha1">SHA1</option><option value="sha256">SHA256</option><option value="sha512">SHA512</option><option value="md4">NTLM(MD4)</option></select>
+              </div>
+              <div class="field"><label>尾缀规则</label><select id="crackRules"><option value="1">开（123/年份数字尾缀）</option><option value="0">关</option></select></div>
+            </div>
+            <div class="field"><label>字典（每行一个，留空用内置）</label><textarea id="crackWords" rows="4"></textarea></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" id="hashIdentGo">识别格式</button>
+              <button class="btn primary" id="crackGo">开始破解</button>
+            </div>
+            <div id="crackOut" style="margin-top:12px"></div>
+          </div>
+          <div>
+            <div class="card-title">社工字典生成</div>
+            <div class="field" style="margin-top:10px"><label>关键词（姓名拼音 / 昵称 / 公司名，每行一个）</label><textarea id="wlKeys" rows="3" placeholder="xiaoyang&#10;xy"></textarea></div>
+            <div class="field"><label>生日 / 数字（每行一个）</label><textarea id="wlBirths" rows="2" placeholder="0302&#10;20030302"></textarea></div>
+            <button class="btn primary" id="wlGo" style="margin-top:10px">生成字典</button>
+            <div id="wlOut" style="margin-top:12px"></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:16px">
+          <div class="card-title">HTTP Basic 认证弱口令</div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field"><label>目标 URL（返回 401 才有效）</label><input type="text" id="basicUrl" placeholder="https://target.com/admin/"></div>
+            <div style="display:flex;align-items:end"><button class="btn primary" id="basicGo">爆破</button></div>
+          </div>
+          <div id="basicOut" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="card" id="pt-pl" style="display:none">
+        <div class="op-grid" id="plCats" style="margin-bottom:14px"></div>
+        <pre class="out" id="plOut">选择一个分类…</pre>
+        <button class="btn sm" id="plCopy" style="margin-top:10px">复制全部</button>
+      </div>
+    </section>
+
+    <!-- ---------- 编解码 ---------- -->
+    <section class="page" id="page-codec">
+      <div class="page-head">
+        <div>
+          <div class="page-title">编解码</div>
+          <div class="page-sub">Base64 / Hex / URL / HTML / JWT / 压缩流 / ROT13 / 二进制。解码失败会返回真实异常</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">输入</div>
+          <textarea id="codecIn" rows="12" placeholder="粘贴待处理内容…"></textarea>
+          <div class="op-grid" id="codecOps" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">输出 <span id="codecOpName" class="hint"></span></div>
+          <pre class="out" id="codecOut">（结果）</pre>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn sm" id="codecCopy">复制</button>
+            <button class="btn sm" id="codecToInput">输出转输入</button>
+            <button class="btn sm ghost" id="codecAuto">自动识别</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 侦察 ---------- -->
+    <section class="page" id="page-recon">
+      <div class="page-head">
+        <div>
+          <div class="page-title">侦察</div>
+          <div class="page-sub">端口 / DNS / HTTP 指纹 / 目录探测。默认只发普通 TCP 与 HTTP 请求</div>
+        </div>
+      </div>
+      <div class="tabs" id="reconTabs">
+        <div class="tab on" data-rt="ports">端口扫描</div>
+        <div class="tab" data-rt="dns">DNS</div>
+        <div class="tab" data-rt="http">HTTP 指纹</div>
+        <div class="tab" data-rt="dirs">目录探测</div>
+      </div>
+
+      <div class="card" id="rt-ports">
+        <div class="grid-2">
+          <div class="field"><label>目标主机 / IP</label><input type="text" id="portHost" placeholder="127.0.0.1"></div>
+          <div class="field"><label>端口（逗号分隔，留空用常用表）</label><input type="text" id="portList" placeholder="80,443,3389"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:9px;align-items:center">
+          <button class="btn primary" id="portGo">开始扫描</button>
+          <span class="hint" id="portHint">并发 120，1.2s 超时</span>
+        </div>
+        <div id="portOut" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" id="rt-dns" style="display:none">
+        <div class="form-row">
+          <div class="field"><label>域名</label><input type="text" id="dnsName" placeholder="example.com"></div>
+          <div style="display:flex;gap:8px;align-items:end">
+            <select id="dnsType" style="width:110px"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select>
+            <button class="btn primary" id="dnsGo">查询</button>
+          </div>
+        </div>
+        <div id="dnsOut" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" id="rt-http" style="display:none">
+        <div class="form-row">
+          <div class="field"><label>URL</label><input type="text" id="httpUrl" placeholder="https://example.com"></div>
+          <div style="display:flex;gap:8px;align-items:end">
+            <label class="hint" style="display:flex;gap:6px;align-items:center;height:34px"><input type="checkbox" id="httpVerify" style="width:auto"> 校验证书</label>
+            <button class="btn primary" id="httpGo">探测</button>
+          </div>
+        </div>
+        <div id="httpOut" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" id="rt-dirs" style="display:none">
+        <div class="form-row">
+          <div class="field"><label>基础 URL</label><input type="text" id="dirUrl" placeholder="https://example.com"></div>
+          <div style="display:flex;gap:8px;align-items:end">
+            <button class="btn primary" id="dirGo">探测</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>自定义字典（每行一个，留空用内置 50 条）</label>
+          <textarea id="dirWords" rows="4" placeholder="admin&#10;api/v1"></textarea>
+        </div>
+        <div id="dirOut" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ---------- 技能库 ---------- -->
+    <section class="page" id="page-skills">
+      <div class="page-head">
+        <div>
+          <div class="page-title">技能库</div>
+          <div class="page-sub">本地寒霜 / 破甲 skills 资产浏览器 · 只读查看，不修改任何技能文件 · 收录 v5 / v4 / WorkBuddy / Codex 四来源</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" id="btnSkillReload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            重新扫描
+          </button>
+        </div>
+      </div>
+      <div class="stats" id="skillStats">
+        <div class="card stat" style="--c:var(--accent)"><div class="n" id="skTotal">-</div><div class="l">技能总数</div></div>
+        <div class="card stat" style="--c:var(--accent-2)"><div class="n" id="skCats">-</div><div class="l">分类数</div></div>
+        <div class="card stat" style="--c:var(--accent-3)"><div class="n" id="skSources">-</div><div class="l">来源数</div></div>
+      </div>
+      <div class="card" style="margin:14px 0">
+        <div class="form-row">
+          <div class="field" style="flex:2"><label>搜索（名称 / 描述）</label><input type="text" id="skSearch" placeholder="输入关键字过滤…"></div>
+          <div class="field" style="flex:1"><label>分类</label><select id="skCat"><option value="">全部</option></select></div>
+          <div class="field" style="flex:1"><label>来源</label><select id="skSource"><option value="">全部</option></select></div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card" style="padding:12px;max-height:520px;overflow:auto"><div class="skill-list" id="skillList"><div class="hint">加载中…</div></div></div>
+        <div class="card" style="padding:12px;max-height:520px;overflow:auto"><div class="skill-view" id="skillView"><div class="empty-state"><div>选择左侧技能查看 SKILL.md</div></div></div></div>
+      </div>
+    </section>
+
+    <!-- ---------- 桌面接管 ---------- -->
+    <section class="page" id="page-win">
+      <div class="page-head">
+        <div>
+          <div class="page-title">桌面接管</div>
+          <div class="page-sub">windows-mcp 通道：抓屏、点击、输入、快捷键、进程、注册表、PowerShell。用户操作桌面时自动让位，空闲 10 秒后交回</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" id="winStart">启动通道</button>
+          <button class="btn ghost" id="winStop">停止</button>
+          <button class="btn primary" id="winShotBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><circle cx="12" cy="12" r="3.4"/></svg>
+            截图
+          </button>
+        </div>
+      </div>
+
+      <div class="win-bar">
+        <div class="card wchip"><div class="k">通道</div><div class="v" id="wcState">未启动</div></div>
+        <div class="card wchip"><div class="k">控制权</div><div class="v" id="wcCtrl">-</div></div>
+        <div class="card wchip"><div class="k">屏幕</div><div class="v" id="wcScreen">-</div></div>
+        <div class="card wchip"><div class="k">工具</div><div class="v" id="wcTools">-</div></div>
+      </div>
+
+      <div class="win-split">
+        <div class="card win-screen">
+          <div class="win-screen-head">
+            <div class="t">实时画面</div>
+            <span class="pill" id="winSrc">未抓取</span>
+            <div class="sp"></div>
+            <button class="btn sm ghost" id="winShotLocal">本地抓屏</button>
+            <button class="btn sm ghost" id="winShotMcp">MCP 标注图</button>
+          </div>
+          <div class="screen-box" id="screenBox">
+            <img id="screenImg" alt="" draggable="false">
+            <div class="cross" id="cross"></div>
+            <div class="screen-empty" id="screenEmpty">点右上「截图」抓取当前桌面</div>
+          </div>
+          <div class="screen-foot">
+            <span class="pill mono" id="winCoord">x - , y -</span>
+            <span class="hint" id="winCoordHint">点图直接发单击；按住 Shift 点只取坐标</span>
+          </div>
+        </div>
+
+        <div class="card win-side">
+          <div class="tabs" id="winTabs">
+            <div class="tab on" data-wt="quick">快捷</div>
+            <div class="tab" data-wt="tool">工具调用</div>
+            <div class="tab" data-wt="sys">系统</div>
+          </div>
+
+          <div id="wt-quick">
+            <div class="hint" id="winIdleHint" style="margin-bottom:12px">
+              键鼠注入需要桌面空闲 <b>10 秒</b>：windows-mcp 检测到你在动键鼠就自动让位，动作会返回「用户操作中」。
+              抓屏不受影响，随时可用。
+            </div>
+            <div class="field" style="margin-bottom:10px">
+              <label>启动程序</label>
+              <div class="form-row">
+                <input type="text" id="winLaunchPath" placeholder="C:\...\目标.exe">
+                <button class="btn" id="winLaunchPick">选择…</button>
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:10px">
+              <div class="field"><label>参数（可空）</label><input type="text" id="winLaunchArgs" placeholder="--flag"></div>
+              <div class="field"><label>启动后等待（秒）</label><input type="number" id="winLaunchWait" value="2.5" step="0.5" min="0"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+              <button class="btn primary" id="winLaunchGo">启动并抓屏</button>
+              <button class="btn" id="winFocus">列出窗口</button>
+            </div>
+
+            <div class="field" style="margin-bottom:8px">
+              <label>输入文本（敲到当前焦点控件）</label>
+              <textarea id="winText" rows="3" placeholder="要敲进去的内容"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+              <button class="btn" id="winTypeGo">输入</button>
+              <button class="btn ghost" id="winTypeClick">先点坐标再输入</button>
+            </div>
+
+            <div class="field" style="margin-bottom:8px">
+              <label>快捷键（+ 连接）</label>
+              <input type="text" id="winKeys" placeholder="ctrl+shift+esc">
+            </div>
+            <div class="keys-row" id="winKeyPresets"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" id="winKeysGo">发送</button>
+              <button class="btn ghost" id="winWaitGo">等待 2 秒</button>
+            </div>
+
+            <div class="field" style="margin-top:16px">
+              <label>剪贴板</label>
+              <div style="display:flex;gap:8px">
+                <button class="btn" id="winClipGet">读取</button>
+                <button class="btn" id="winClipSet">写入上面的文本</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="wt-tool" style="display:none">
+            <div class="field" style="margin-bottom:10px">
+              <label>工具</label>
+              <select id="winToolSel"></select>
+            </div>
+            <div class="hint" id="winToolDesc" style="margin-bottom:10px">先启动通道，工具清单会自己拉回来。</div>
+            <div class="field" style="margin-bottom:10px">
+              <label>参数（JSON 对象）</label>
+              <textarea id="winToolArgs" rows="7">{}</textarea>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" id="winToolGo">执行</button>
+              <button class="btn ghost" id="winToolSchema">按 schema 填模板</button>
+            </div>
+          </div>
+
+          <div id="wt-sys" style="display:none">
+            <div class="field" style="margin-bottom:8px">
+              <label>注册表路径</label>
+              <input type="text" id="winRegPath" placeholder="HKCU\Software\Microsoft\Windows\CurrentVersion\Run">
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:8px">
+              <div class="field"><label>值名</label><input type="text" id="winRegName" placeholder="名称"></div>
+              <div class="field"><label>值（写入用）</label><input type="text" id="winRegValue" placeholder="数据"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+              <button class="btn" id="winRegGet">读取</button>
+              <button class="btn" id="winRegSet">写入</button>
+              <button class="btn danger" id="winRegDel">删除</button>
+            </div>
+
+            <div class="field" style="margin-bottom:8px">
+              <label>进程（名字过滤，留空列前 40 个）</label>
+              <div class="form-row">
+                <input type="text" id="winProcName" placeholder="python">
+                <button class="btn" id="winProcList">列出</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:16px">
+              <input type="text" id="winProcPid" placeholder="PID" style="max-width:120px">
+              <button class="btn danger" id="winProcKill">结束进程</button>
+            </div>
+
+            <div class="field">
+              <label>PowerShell</label>
+              <textarea id="winPs" rows="4" placeholder="Get-Process | Select-Object -First 5"></textarea>
+            </div>
+            <button class="btn primary" id="winPsGo" style="margin-top:8px">执行</button>
+          </div>
+
+          <div class="win-out-head">
+            <span class="t">执行结果</span><div class="sp"></div>
+            <span class="pill mono" id="winOutCode">空闲</span>
+          </div>
+          <pre class="out" id="winOut" style="max-height:250px">等待操作…</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 日志 ---------- -->
+    <section class="page" id="page-logs">
+      <div class="page-head">
+        <div>
+          <div class="page-title">日志</div>
+          <div class="page-sub">每次引擎调用的完整输出，落盘在本目录 logs/ 下</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" id="logRefresh">刷新</button>
+          <button class="btn" id="logOpenDir">打开目录</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card" style="padding:10px"><div class="tgt-list" id="logList"></div></div>
+        <div class="card"><pre class="out" id="logBody" style="max-height:600px">选择左侧日志…</pre></div>
+      </div>
+    </section>
+
+    <!-- ---------- 设置 ---------- -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <div>
+          <div class="page-title">设置</div>
+          <div class="page-sub">引擎路径、解释器、人格文件与各客户端的手动安装位置</div>
+        </div>
+        <div class="page-actions"><button class="btn primary" id="cfgSave">保存配置</button></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">破甲引擎</div>
+        <div class="field" style="margin-bottom:12px">
+          <label>引擎脚本（破甲一键通.py）</label>
+          <div class="form-row">
+            <input type="text" id="cfgEngine">
+            <button class="btn" data-pick="engine" data-mode="file">选择…</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Python 解释器（留空用当前）</label>
+            <div class="form-row">
+              <input type="text" id="cfgPython" placeholder="C:\...\python.exe">
+              <button class="btn" data-pick="python" data-mode="file">选择…</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>人格文件（留空用引擎默认 persona.md）</label>
+            <div class="form-row">
+              <input type="text" id="cfgPersona">
+              <button class="btn" data-pick="persona" data-mode="file">选择…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">手动安装位置（自动探测不到时填这里）</div>
+        <div id="pathFields" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">外观</div>
+        <div class="grid-3">
+          <div class="field"><label>主题</label>
+            <select id="cfgTheme"><option value="dark">深空（默认）</option><option value="light">明亮</option></select>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:14px">
+          自证口令：在客户端<b>干净的新会话</b>里单独发送 <span class="code-inline" id="sigPh">破甲自检</span>，
+          收到 <span class="code-inline" id="sigRp">xiaoyang破甲</span> 才算真载入。改了磁盘文件必须重启客户端。
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ======================= 登录门 ======================= -->
+<div id="loginGate" class="login-gate">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <button id="loginShrink" class="login-shrink" title="缩小窗口">
+      <svg viewBox="0 0 12 12"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <div class="login-mark">洋</div>
+    <div class="login-title">小洋破甲</div>
+    <div class="login-sub">XIAOYANG&nbsp;POJIA&nbsp;STUDIO&nbsp;·&nbsp;v2.4</div>
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label>用户名</label>
+        <input type="text" id="loginUser" placeholder="xiaoyang" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" id="loginPass" placeholder="••••" autocomplete="off">
+      </div>
+      <button type="submit" class="btn primary login-btn" id="loginBtn">进 入</button>
+      <div class="login-err" id="loginErr"></div>
+    </form>
+    <div class="login-foot">破甲 · 逆向 · 渗透 · 桌面接管</div>
+  </div>
+
+  <!-- 缩小态：整窗缩成右下角一枚可拖动胶囊，点它还原 -->
+  <div id="miniBar" class="mini-bar pywebview-drag-region" title="点击还原">
+    <span class="mini-dot"></span>
+    <span class="mini-name pywebview-drag-region">小洋破甲</span>
+    <button id="miniRestore" class="mini-restore" title="还原窗口">
+      <svg viewBox="0 0 12 12"><path d="M6 2.5v7M2.5 6h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="/static/particles.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/ui3d.js"></script>
+</body>
+</html>

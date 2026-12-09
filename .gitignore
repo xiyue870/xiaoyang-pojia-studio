@@ -1,0 +1,29 @@
+# 构建产物
+dist/
+build/
+*.spec.bak
+
+# 随包 Python 运行时（体积大，按需本地部署）
+runtime/
+
+# 缓存与运行残留
+__pycache__/
+*.pyc
+*.pyo
+logs/
+_trash/
+
+# 本地备份与临时文件
+*.bak*
+*.bak_*
+build_out.log
+*.log
+probe*.py
+
+# 预览截图
+_preview.png
+
+# 环境
+.venv/
+venv/
+.env

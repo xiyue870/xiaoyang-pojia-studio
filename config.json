@@ -1,0 +1,29 @@
+{
+  "engine": "E:\\破甲软件\\pojia-next\\破甲一键通.py",
+  "persona": "E:\\破甲软件\\pojia-next\\persona.md",
+  "python": "",
+  "paths": {
+    "dsh": "",
+    "wb": "",
+    "zcode": "",
+    "codex": "",
+    "cursor": "",
+    "claude": ""
+  },
+  "windows_mcp": {
+    "command": "",
+    "args": [
+      "--python",
+      "3.14",
+      "windows-mcp",
+      "serve"
+    ],
+    "timeout": 120
+  },
+  "theme": "dark",
+  "last_page": "dashboard",
+  "scan_ports": "21,22,23,80,135,139,443,445,1433,3306,3389,5432,6379,8080,8443,9000,27017",
+  "film": {
+    "on": false
+  }
+}
