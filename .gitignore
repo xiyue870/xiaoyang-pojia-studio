@@ -27,3 +27,6 @@ _preview.png
 .venv/
 venv/
 .env
+
+# 内部交接日志（不公开）
+交接日志_*.md

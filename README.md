@@ -22,7 +22,15 @@ web/              前端（原生 HTML/CSS/JS，无框架、无构建步骤）
 tools/            Blender 资产生成器、截图工具
 ```
 
-引擎本体（`破甲一键通.py`）不随本仓库分发，见官方仓库 https://github.com/z91772524-ai/pojia-next 。
+引擎本体（`破甲一键通.py`，v9.0）源码见公开仓库 https://github.com/xiyue870/pojia-next ，
+已随本仓库 `engine/` 目录镜像一份，方便直接查阅。
+
+## 下载与安装（公开）
+
+- **现成安装包**：https://github.com/xiyue870/xiaoyang-pojia-studio/releases
+  → 下载 `小洋破甲-v2.4.0.zip`（47 MB，含随包 Python 运行时，解压双击 `小洋破甲.exe` 即可）。
+- **引擎源码**：https://github.com/xiyue870/pojia-next
+- **从源码运行**：按下方「本地运行」，需 Python 3.9+。
 
 ## 本地运行
 
