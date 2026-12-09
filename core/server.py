@@ -89,7 +89,7 @@ def _asset_ver():
     用指纹而非 APP_VERSION，是因为改了前端但忘了升版本号时也不会踩坑。
     """
     h = hashlib.md5()
-    for name in ("style.css", "app.js", "ui3d.js"):
+    for name in ("style.css", "app.js", "ui3d.js", "particles.js"):
         try:
             st = os.stat(os.path.join(WEB_DIR, name))
             h.update(("%s:%d:%d;" % (name, st.st_mtime_ns, st.st_size)).encode())
