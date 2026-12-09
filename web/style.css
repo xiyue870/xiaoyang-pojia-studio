@@ -237,7 +237,7 @@ input:focus, textarea:focus, select:focus { border-color: rgba(0, 229, 168, 0.5)
 textarea { resize: vertical; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
 
 /* ------------------------------------------------------------ 统计卡 */
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .stat { padding: 14px 16px; overflow: hidden; }
 .stat::after {
   content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px;
@@ -249,8 +249,8 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 12px; line-hei
 .stat .bar i { display: block; height: 100%; background: var(--c, var(--accent)); border-radius: 3px; transition: width 0.6s cubic-bezier(.2,.8,.2,1); }
 
 /* ------------------------------------------------------------ 目标卡 */
-.grid-targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-@media (max-width: 1280px) { .grid-targets { grid-template-columns: repeat(2, 1fr); } }
+.grid-targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1280px) { .grid-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .tgt {
   padding: 15px 15px 13px; overflow: hidden;
@@ -338,7 +338,7 @@ html[data-theme="light"] .term { background: #0d1220; color: #dfe6f5; }
 /* ------------------------------------------------------------ 表单 / 结果块 */
 .form-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: end; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 1180px) { .grid-2 { grid-template-columns: 1fr; } }
 
 .op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; }
@@ -413,7 +413,7 @@ html[data-theme="light"] .toast { background: #fff; }
    左：实时画面 + 坐标点选；右：动作面板。画面用 aspect 撑开，
    窗口再小也不会把右侧面板挤没。
    ============================================================ */
-.win-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.win-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .wchip { padding: 11px 14px; }
 .wchip .k { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
 .wchip .v { font-family: var(--mono); font-size: 12.5px; margin-top: 4px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -678,3 +678,8 @@ html[data-theme="light"] .stat .n { text-shadow: none; }
   .holo-core-inner, .holo-core-inner img, .holo-ring, .brand-mark { animation: none !important; }
   .card.tilt { transition: none !important; }
 }
+
+/* 网格子项默认 min-width:auto，卡片里不可断行的内容会把轨道顶宽、
+   导致最右一列溢出视口被裁掉（1fr 的最小尺寸取的是 min-content）。
+   统一压成 0，让内容自己换行/省略。 */
+.stats > *, .grid-targets > *, .grid-3 > *, .win-bar > * { min-width: 0; }

@@ -4,6 +4,7 @@
 只绑 127.0.0.1，且每个请求都要带启动时生成的 token，
 避免本机其它页面/程序直接 POST 我们的 API。
 """
+import hashlib
 import json
 import os
 import re
@@ -80,6 +81,23 @@ def j(data, status=200):
     return json.dumps(data, ensure_ascii=False, default=str)
 
 
+def _asset_ver():
+    """静态资源指纹（文件名 + mtime + size 的短哈希）。
+
+    WebView2 按 URL 缓存 style.css / app.js，覆盖升级后 URL 没变就会命中旧缓存，
+    用户看到的是旧界面、跑到的是旧逻辑。把指纹拼进查询串即可强制重取。
+    用指纹而非 APP_VERSION，是因为改了前端但忘了升版本号时也不会踩坑。
+    """
+    h = hashlib.md5()
+    for name in ("style.css", "app.js", "ui3d.js"):
+        try:
+            st = os.stat(os.path.join(WEB_DIR, name))
+            h.update(("%s:%d:%d;" % (name, st.st_mtime_ns, st.st_size)).encode())
+        except OSError:
+            pass
+    return h.hexdigest()[:8]
+
+
 @app.get("/")
 def index():
     p = os.path.join(WEB_DIR, "index.html")
@@ -87,6 +105,7 @@ def index():
         return HTTPResponse(status=500, body="web/index.html 缺失")
     with open(p, "r", encoding="utf-8") as f:
         html = f.read()
+    html = html.replace("__ASSET_V__", _asset_ver())
     if os.environ.get("POJIA_DEBUG"):
         # 仅调试模式注入 token：自动化测试/开发用，生产环境不带这个环境变量
         html = html.replace('<meta name="pojia-token" content="">',
