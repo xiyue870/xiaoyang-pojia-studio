@@ -27,8 +27,8 @@ tools/            Blender 资产生成器、截图工具
 
 ## 下载与安装（公开）
 
-- **现成安装包**：https://github.com/xiyue870/xiaoyang-pojia-studio/releases
-  → 下载 `小洋破甲-v2.4.0.zip`（47 MB，含随包 Python 运行时，解压双击 `小洋破甲.exe` 即可）。
+- **现成安装包**：https://github.com/xiyue870/xiaoyang-pojia-studio/releases/tag/v2.4.0
+  → 直接点 `xiaoyang-pojia-v2.4.0.zip`（47 MB，含随包 Python 运行时，解压双击 `小洋破甲.exe` 即可）。
 - **引擎源码**：https://github.com/xiyue870/pojia-next
 - **从源码运行**：按下方「本地运行」，需 Python 3.9+。
 
